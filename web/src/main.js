@@ -38,7 +38,7 @@ addEventListener('keyup', e => { taste[e.code] = false; }); addEventListener('bl
 const drehen = (dx, dy, f) => { p.gier -= dx * f; p.nick = Math.max(-1.45, Math.min(1.45, p.nick - dy * f)); };
 addEventListener('mousemove', e => { if (document.pointerLockElement) drehen(e.movementX, e.movementY, .0021); });
 const cv = $('bild');
-cv.addEventListener('pointerdown', e => { if (!an || document.pointerLockElement) return; const links = e.pointerType !== 'mouse' && e.clientX < innerWidth / 2;   // ohne Mausfang: Ziehen dreht finger[e.pointerId] = { links, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY }; if (links) { $('stab').hidden = false; $('stab').style.cssText = `left:${e.clientX}px;top:${e.clientY}px`; } });
+cv.addEventListener('pointerdown', e => { if (!an || document.pointerLockElement) return; const links = e.pointerType !== 'mouse' && e.clientX < innerWidth / 2; /* ohne Mausfang: Ziehen dreht */ finger[e.pointerId] = { links, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY }; if (links) { $('stab').hidden = false; $('stab').style.cssText = `left:${e.clientX}px;top:${e.clientY}px`; } });
 cv.addEventListener('pointermove', e => { const f = finger[e.pointerId]; if (!f) return; if (!f.links) drehen(e.clientX - f.x, e.clientY - f.y, .005); f.x = e.clientX; f.y = e.clientY; });
 for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, e => { if (finger[e.pointerId]?.links) $('stab').hidden = true; delete finger[e.pointerId]; });
 
