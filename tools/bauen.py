@@ -150,11 +150,11 @@ def dach(i, h, P, z0, fd, fm, putz, r, nachbarn):
         if giebel and frei:
             k = up / (up - ue) * L; zz = z0 + .7; stufe = 2.75
             if stil == 'r':                                                    # Treppengiebel
-                m = 6; bw = L / 2 / m
-                for j in range(m):
-                    top = z0 + (j + 1) * HH / m + .55
-                    for s0, s1 in ((k - (m - j) * bw, k - (m - j - 1) * bw), (k + (m - j - 1) * bw, k + (m - j) * bw)):
-                        N.quader(f, max(0, s0), min(L, s1), -.55, .06, z0, top, putz, hinten=True, cell=2.5); N.quader(f, max(0, s0) - .05, min(L, s1) + .05, -.6, .13, top, top + .16, 'sandstein', hinten=True)
+                m = 6                                                          # First liegt bei schraeger Front nicht mittig: jede Seite fuer sich
+                for x0, zf, br in ((0, zp, k / m), (L, ze, (k - L) / m)):
+                    for j in range(m):
+                        s0, s1 = sorted((x0 + j * br, x0 + (j + 1) * br)); top = zf + (j + 1) * (z0 + HH - zf) / m + .55
+                        N.quader(f, s0, s1, -.55, .06, z0, top, putz, hinten=True, cell=2.5); N.quader(f, max(0, s0 - .05), min(L, s1 + .05), -.6, .13, top, top + .16, 'sandstein', hinten=True)
             while zz + 1.9 < z0 + HH:
                 b = (z0 + HH - zz - 1.6) / st; nf = max(1, int(2 * b / 1.9)) if b > .5 else 0
                 for j in range(nf):
