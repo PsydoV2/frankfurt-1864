@@ -1,0 +1,20 @@
+{
+  "name": "frankfurt-1864",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4173",
+    "test": "node test.mjs",
+    "bilder": "node pruefen.mjs",
+    "packen": "gltf-transform meshopt --quantize-position 16 ../cache/stadt_roh.glb public/stadt.glb"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/cli": "^4.5.1",
+    "vite": "^8.4.6"
+  }
+}

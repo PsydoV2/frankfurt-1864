@@ -1,0 +1,7 @@
+numpy
+scipy
+shapely
+mapbox_earcut
+Pillow
+opencv-python-headless
+bpy==5.3.1

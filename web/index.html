@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Frankfurt 1864 – Römerberg</title>
+<meta name="claude:search" content="Begehbare 3D-Rekonstruktion des Römerbergs in Frankfurt am Main im Sommer 1864, Maßstab 1:1, in der Ich-Perspektive. Man läuft mit Tastatur und Maus oder per Finger über den Platz und durch die Gassen der Altstadt; der Name des Hauses vor einem wird eingeblendet.">
+<link rel="stylesheet" href="/src/stil.css">
+</head>
+<body>
+<canvas id="bild"></canvas>
+<p id="ort" aria-live="polite"></p>
+<div id="stab" hidden><i></i></div>
+<main id="start">
+  <h1>Frankfurt am Main, 1864</h1>
+  <p>Der Römerberg im Maßstab 1:1. Die Grundrisse stammen aus dem städtischen Plan im Maßstab 1:250, Höhen und Fassaden sind geschätzt.</p>
+  <button id="los" disabled>Lädt …</button>
+  <dl class="maus"><dt>W A S D</dt><dd>gehen</dd><dt>Maus</dt><dd>umsehen</dd><dt>Umschalt</dt><dd>schneller</dd><dt>Esc</dt><dd>Pause</dd></dl>
+  <dl class="finger"><dt>Links ziehen</dt><dd>gehen</dd><dt>Rechts ziehen</dt><dd>umsehen</dd></dl>
+</main>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

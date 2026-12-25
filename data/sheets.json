@@ -1,0 +1,11 @@
+{
+  "_doc": "Ecken je Blatt (Pixel im Original-Scan): NW, NO, SW, SO. Koordinaten in Metern relativ zum Domturm (E, N). Quelle: ISG FFM.",
+  "sheets": [
+    {"id": "aII", "file": "s8-7/3930/isg_ffm_s8-7_nr_3930_0001.jpg", "stand": "Kataster, ca. 1870-1890", "px": [[495,311],[5682,328],[496,3783],[5681,3793]], "E": [-426.92,-213.46], "N": [0,-142.31]},
+    {"id": "AII", "file": "s8-7/4300/isg_ffm_s8-7_nr_4300_0001.jpg", "stand": "Kataster, ca. 1870-1890", "px": [[518,308],[5682,306],[527,3775],[5692,3770]], "E": [-426.92,-213.46], "N": [142.31,0]},
+    {"id": "AI", "file": "s8-7/4297/isg_ffm_s8-7_nr_4297_0001.jpg", "stand": "Kataster, ca. 1870-1890", "px": [[574,326],[5658,306],[602,3728],[5685,3701]], "E": [-213.46,0], "N": [142.31,0]},
+    {"id": "aI", "file": "s8-da/157/isg_ffm_s8-da_nr_157_0019.jpg", "stand": "Geometrischer Plan 1:250, Stand der Aufnahme 1876", "px": [[564,298],[5619,300],[574,3641],[5631,3645]], "E": [-213.46,0], "N": [0,-142.31]},
+    {"id": "aII-S", "suppl": true, "file": "s8-7/3931/isg_ffm_s8-7_nr_3931_0001.jpg", "stand": "Kataster-Supplement", "px": [[503,310],[5685,322],[502,3769],[5685,3778]], "E": [-426.92,-213.46], "N": [0,-142.31]},
+    {"id": "AI-S", "suppl": true, "file": "s8-7/4298/isg_ffm_s8-7_nr_4298_0001.jpg", "stand": "Kataster-Supplement", "px": [[438,313],[5692,294],[465,3830],[5713,3810]], "E": [-213.46,0], "N": [142.31,0]}
+  ]
+}
