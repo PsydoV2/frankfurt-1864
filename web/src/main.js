@@ -8,19 +8,25 @@ import { kollision } from './laufen.js';
 const $ = i => document.getElementById(i), BASIS = import.meta.env.BASE_URL, AUGE = 1.62;
 const SONNE = [235, 42];                        // Azimut, Hoehe: gleicher Wert wie tools/licht.py
 // Pruefkameras: Ost, Nord, Blickrichtung (Grad ab Nord im Uhrzeigersinn), Neigung
-const KAMERAS = [[-207, -52, 62, 7], [-186, -38, 292, 8], [-206, -24, 170, 6], [-186, -30, 8, 7], [-154.9, -53, 335, 6], [-160, -76, 62, 5]];
+const KAMERAS = [[-207, -52, 62, 7], [-186, -38, 292, 8], [-206, -24, 170, 6], [-186, -30, 8, 7], [-154.9, -53, 335, 6], [-160, -76, 62, 5],
+  [-183, -27, 92, 14], [-179.5, -9, 95, 19], [-172.5, -29.5, 95, 14], [-178, -42, 100, 16], [-171.3, -10.5, 92, 8], [-172, -20, 60, 24], [-190, -36, 72, 8]];
 const wahl = new URLSearchParams(location.search).get('kamera');
 
 const r = new THREE.WebGLRenderer({ canvas: $('bild'), antialias: true, powerPreference: 'high-performance' });
 r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1;
-r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false; setzeAniso(r.capabilities.getMaxAnisotropy());
+r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; setzeAniso(r.capabilities.getMaxAnisotropy());
 const szene = new THREE.Scene(), kam = new THREE.PerspectiveCamera(68, 1, .08, 1500); kam.rotation.order = 'YXZ';
 szene.fog = new THREE.FogExp2('#c3cfd8', .0016);
 const az = THREE.MathUtils.degToRad(SONNE[0]), el = THREE.MathUtils.degToRad(SONNE[1]), ri = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el));
 const kuppel = himmel(ri); szene.add(kuppel);
 const sonne = new THREE.DirectionalLight('#ffe6bd', 3.6), mitte = new THREE.Vector3(-175, 0, 38); sonne.position.copy(mitte).addScaledVector(ri, 220); sonne.target.position.copy(mitte);
 sonne.castShadow = true; sonne.shadow.mapSize.setScalar(Math.min(4096, r.capabilities.maxTextureSize)); Object.assign(sonne.shadow.camera, { left: -105, right: 105, top: 85, bottom: -85, near: 20, far: 420 }); sonne.shadow.bias = -.0004; sonne.shadow.normalBias = .04; sonne.shadow.radius = 1.5;
-szene.add(sonne, sonne.target);
+const nah = sonne.clone(); nah.intensity = 0; nah.shadow.mapSize.setScalar(Math.min(matchMedia('(pointer: coarse)').matches ? 2048 : 4096, r.capabilities.maxTextureSize)); Object.assign(nah.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 60, far: 300 }); nah.shadow.bias = -.00025; nah.shadow.normalBias = .012; nah.shadow.radius = 1.8;   // feine Schatten um den Betrachter
+szene.add(sonne, sonne.target, nah, nah.target); r.shadowMap.autoUpdate = true; for (const l of [sonne, nah]) { l.shadow.autoUpdate = false; l.shadow.camera.updateProjectionMatrix(); }
+function schatten() {                          // Feinkarte wandert in 5-m-Schritten mit
+  const x = p.x - Math.sin(p.gier) * 13, z = p.z - Math.cos(p.gier) * 13; if (Math.hypot(x - nah.target.position.x, z - nah.target.position.z) < 5) return;
+  nah.target.position.set(x, 4, z); nah.position.copy(nah.target.position).addScaledVector(ri, 160); nah.shadow.needsUpdate = true;
+}
 const uz = new THREE.Scene(); uz.add(himmel(ri)); const pm = new THREE.PMREMGenerator(r), umwelt = pm.fromScene(uz, 0, .1, 100).texture;
 
 const p = { x: -207, z: 52, gier: 0, nick: 0, weg: 0 }, taste = {}, finger = {}; let welt, an = false, zuletzt = 0, ortZeit = 0, blende = 0;
@@ -53,13 +59,13 @@ function bild(jetzt) {
   kam.position.set(p.x, AUGE + Math.sin(p.weg * 4.2) * .018, p.z); kam.rotation.set(p.nick, p.gier, 0);
   if (an && jetzt - ortZeit > 200) { ortZeit = jetzt; const h = welt.blick(p.x, p.z, -Math.sin(p.gier), -Math.cos(p.gier)); $('ort').textContent = h?.adr ? [h.adr, h.name].filter(Boolean).join(' · ') : ''; }
   if (welt) { const ziel = 1 + 1.1 * welt.enge(p.x, p.z); blende += (ziel - blende) * (blende ? Math.min(1, dt * 1.5) : 1); r.toneMappingExposure = blende; }   // Auge gewoehnt sich an dunkle Gassen
-  r.render(szene, kam);
+  schatten(); r.render(szene, kam);
 }
 try {
   const l = new GLTFLoader(); l.setMeshoptDecoder(MeshoptDecoder);
   const [g, d] = await Promise.all([l.loadAsync(BASIS + 'stadt.glb', e => { if (e.total) $('los').textContent = `Lädt … ${Math.min(99, Math.round(e.loaded / e.total * 100))} %`; }), fetch(BASIS + 'haeuser.json').then(a => { if (!a.ok) throw Error(a.status); return a.json(); })]);
-  g.scene.traverse(o => { if (o.isMesh) { o.material = material(o.material.name, umwelt); o.castShadow = !/pflaster|wasser/.test(o.material.name); o.receiveShadow = true; o.material.shadowSide = THREE.DoubleSide; } });
-  szene.add(g.scene); welt = kollision(d); r.shadowMap.needsUpdate = true;
+  g.scene.traverse(o => { if (o.isMesh) { o.material = material(o.material.name, umwelt); o.castShadow = !/pflaster|wasser|scheibe/.test(o.material.name); o.receiveShadow = true; o.material.shadowSide = THREE.DoubleSide; } });
+  szene.add(g.scene); welt = kollision(d); sonne.shadow.needsUpdate = true; nah.target.position.set(1e4, 0, 0);
   await new Promise(ok => { const m = THREE.DefaultLoadingManager; let z = setTimeout(ok, 8000); m.onLoad = () => { clearTimeout(z); ok(); }; });
   r.setAnimationLoop(bild); $('los').textContent = 'Losgehen'; $('los').disabled = false;
   window.ffm = { p, taste, welt, r, stelle, KAMERAS, start: () => zustand(true) };

@@ -8,6 +8,7 @@ from shapely.strtree import STRtree
 from shapely.prepared import prep
 from daten import haeuser, ROOT
 from netz import Netz, wand
+import ostzeile
 T0 = time.time(); N = Netz(); H = haeuser(); BASIS = [h['poly'] for h in H]; baum = STRtree(BASIS)
 
 def frei_stuecke(f, L, eigen):
@@ -267,7 +268,9 @@ def platz():
     N.flaeche(G.difference(U).difference(nah), 0, 'pflaster', 5); N.quad((-300, -151, -5), (-48, -151, -5), (-48, -151, 0), (-300, -151, 0), 'sandstein', 6)
     N.quad((-700, -420, -4), (400, -420, -4), (400, -151, -4), (-700, -151, -4), 'wasser', 60)
 
-for i, h in enumerate(H): haus(i, h)
+for i, h in enumerate(H):
+    if h['adr'] not in ostzeile.ADR: haus(i, h)
+ostzeile.bauen(N, H, frei_stuecke, SPERR)
 nikolaikirche(); dom(); paulskirche(); platz()
 teile = {}
 for m, a in N.m.items():

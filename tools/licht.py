@@ -2,7 +2,8 @@
 Die direkte Sonne kommt im Browser live dazu (scharfe Schatten)."""
 import bpy, numpy as np, math, os
 FARBE = dict(schiefer=(.1, .105, .12), schieferwand=(.12, .125, .14), pflaster=(.2, .19, .17), platten=(.26, .24, .21), sandstein=(.36, .22, .17), sandstein_dunkel=(.25, .16, .13), wasser=(.05, .07, .07), dunkel=(.02, .02, .02),
-             fenster=(.12, .12, .12), laden=(.05, .05, .05), kirche=(.05, .05, .06), tor=(.12, .08, .05), tor2=(.06, .09, .07), balken=(.12, .09, .07), eisen=(.03, .03, .03), ziegel=(.3, .15, .1))
+             fenster=(.12, .12, .12), laden=(.05, .05, .05), kirche=(.05, .05, .06), tor=(.12, .08, .05), tor2=(.06, .09, .07), balken=(.12, .09, .07), schuppen=(.07, .075, .085), schuppenwand=(.07, .075, .085), werkstein=(.28, .18, .14), quader_hell=(.5, .45, .38), sandplatten=(.2, .15, .12), kalk_rot=(.24, .1, .07), kalk_ocker=(.55, .42, .24), innen=(.03, .025, .02), zimmer=(.12, .12, .12), scheibe=(.05, .05, .05), schild=(.05, .04, .04),
+             lack_braun=(.09, .05, .03), lack_tuer=(.13, .07, .04), lack_gruen=(.1, .14, .1), lack_schnitz=(.22, .13, .07), lack_rotbraun=(.2, .11, .07), engel=(.2, .12, .06), laub=(.06, .12, .03), blei=(.15, .16, .16), sack=(.35, .26, .13), eisen=(.03, .03, .03), ziegel=(.3, .15, .1))
 ABSTAND = .3
 SONNE = (235, 42)   # Azimut, Hoehe: Sommernachmittag; gleicher Wert in web/src/main.js
 
@@ -31,6 +32,8 @@ def backen(teile, proben=int(os.environ.get('PROBEN', 12))):
     for himmel, sonne, filt in ((1.0, 0.0, {'DIRECT', 'INDIRECT'}), (0.0, 3.6, {'INDIRECT'})):
         bg.inputs[1].default_value = himmel; l.energy = sonne; bpy.ops.object.bake(type='DIFFUSE', pass_filter=filt, target='VERTEX_COLORS')
         c = np.empty(n * 12, 'f4'); at.data.foreach_get('color', c); ges = ges + c.reshape(n, 3, 4)[:, :, :3].mean(1)
-    ges = np.maximum(ges, .012)
+    ges = np.maximum(ges, .026)
+    # Eckpunkte am selben Ort und mit gleicher Richtung teilen sich das Licht: keine Kanten zwischen Wandkacheln
+    k = np.c_[np.round(P, 2), np.round(NN, 1) + 0., np.repeat(np.arange(len(namen)), np.diff(off))].astype('f4'); _, gr = np.unique(k, axis=0, return_inverse=True); gr = gr.ravel(); an = np.bincount(gr); ges = np.stack([np.bincount(gr, ges[:, c]) / an for c in range(3)], 1)[gr]
     print('Licht mittel', ges.mean(0).round(3), 'max', ges.max().round(2))
     for k, m in enumerate(namen): teile[m]['C'] = ges[off[k]:off[k + 1]]

@@ -1,5 +1,5 @@
 """Erzeugt alle Oberflaechen prozedural (keine Fremdrechte): Farbe (.webp) + Normalen (_n.webp)."""
-import numpy as np, pathlib
+import numpy as np, pathlib, sys
 from PIL import Image
 from scipy.ndimage import gaussian_filter as G, distance_transform_edt as edt
 OUT = pathlib.Path(__file__).resolve().parent.parent / 'web/public/tex'; OUT.mkdir(parents=True, exist_ok=True)
@@ -31,6 +31,9 @@ def steine(reihen, breite, versatz=.5, fuge=4, jit=.25):
     b = (idm != np.roll(idm, 1, 0)) | (idm != np.roll(idm, 1, 1))
     d = edt(~np.tile(b, (3, 3)))[S:2 * S, S:2 * S]
     return idm, np.clip(d / fuge, 0, 1)
+
+if '--fein' in sys.argv:                       # Haeuser in Endqualitaet, laeuft parallel
+    from texturen_oz import machen; machen(S, yy, xx, noise, save, col, steine, OUT, R); raise SystemExit
 
 # Putz: hell (wird im Browser je Haus eingefaerbt), Flecken und Laufspuren
 f = noise(90, 30, 9, seed=1); lauf = G(np.random.default_rng(2).standard_normal((S, S)), (140, 5), mode='wrap'); lauf /= lauf.std()
